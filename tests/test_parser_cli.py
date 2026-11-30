@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 
 from patchlint.cli import main
@@ -43,3 +44,25 @@ def test_python_dash_m_runs_the_cli() -> None:
         [sys.executable, "-m", "patchlint", "--version"], capture_output=True, text=True
     )
     assert result.returncode == 0 and result.stdout.strip()
+
+
+def test_cli_text_summary_by_severity(tmp_path: Path, capsys) -> None:  # type: ignore[no-untyped-def]
+    bad = tmp_path / "Dockerfile"
+    bad.write_text("FROM python:latest\n", encoding="utf-8")
+
+    def expected(args: list[str]) -> tuple[int, str]:
+        main(["scan", str(bad), "--format", "json", *args])
+        found = json.loads(capsys.readouterr().out)
+        sev = [f["severity"] for f in found]
+        high, med, low = (sev.count(x) for x in ("high", "medium", "low"))
+        return len(sev), f"{high} high, {med} medium, {low} low"
+
+    n, counts = expected([])
+    assert n >= 2
+    main(["scan", str(bad)])
+    assert capsys.readouterr().out.rstrip("\n").splitlines()[-1] == f"{n} findings: {counts}"
+
+    n, counts = expected(["--rule", "DL001"])
+    assert n == 1
+    main(["scan", str(bad), "--rule", "DL001"])
+    assert capsys.readouterr().out.rstrip("\n").splitlines()[-1] == f"1 finding: {counts}"

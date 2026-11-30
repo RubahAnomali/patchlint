@@ -5,15 +5,26 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from collections import Counter
 from dataclasses import asdict
 from pathlib import Path
 
 from patchlint import __version__
 from patchlint.config import Config, ConfigError, find_config, load_config
+from patchlint.core.model import SEVERITIES, Finding
 from patchlint.core.registry import load_rules
 from patchlint.core.runner import scan
 from patchlint.sarif import to_sarif
 from patchlint.scaffold import new_rule
+
+
+def _summary(findings: list[Finding]) -> str:
+    if not findings:
+        return "0 finding(s)"
+    counts = Counter(f.severity for f in findings)
+    noun = "finding" if len(findings) == 1 else "findings"
+    parts = ", ".join(f"{counts[s]} {s}" for s in reversed(SEVERITIES))
+    return f"{len(findings)} {noun}: {parts}"
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -99,7 +110,7 @@ def main(argv: list[str] | None = None) -> int:
             f"{f.path}:{f.line}: [{f.rule_id}/{f.severity}] {f.message}\n    fix: {f.fix}"
             for f in findings
         ]
-        report = "\n".join([*lines, f"\n{len(findings)} finding(s)"])
+        report = "\n".join([*lines, f"\n{_summary(findings)}"])
     if args.output:
         args.output.write_text(report + "\n", encoding="utf-8")
         print(f"wrote {len(findings)} finding(s) to {args.output}", file=sys.stderr)
