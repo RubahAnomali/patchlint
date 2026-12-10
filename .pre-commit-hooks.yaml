@@ -1,0 +1,6 @@
+- id: patchlint
+  name: patchlint
+  description: Security linter for Dockerfiles and GitHub Actions workflows
+  entry: patchlint scan
+  language: python
+  files: (^|/)((Dockerfile(\..*)?|[^/]*\.dockerfile)|\.github/workflows/.*\.ya?ml)$
