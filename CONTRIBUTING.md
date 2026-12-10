@@ -16,6 +16,8 @@ pytest && ruff check . && mypy
 
 ## Add a rule (the most common contribution)
 
+New to the codebase? Follow the step-by-step [Your first rule in 30 minutes](docs/first-rule-tutorial.md) tutorial.
+
 The rule id prefix decides which files the rule checks: `DL` for Dockerfiles, `GA` for GitHub Actions workflows, `DC` for docker-compose files.
 
 1. Run the scaffold for the id in your issue:

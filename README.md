@@ -139,7 +139,7 @@ patchlint new-rule DC005 dangerous_capabilities   # docker-compose rule + fixtur
 pytest
 ```
 
-Full walkthrough: [CONTRIBUTING.md](CONTRIBUTING.md).
+Full walkthrough: [docs/first-rule-tutorial.md](docs/first-rule-tutorial.md) and [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Project layout
 
