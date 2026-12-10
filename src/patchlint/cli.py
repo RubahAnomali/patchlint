@@ -36,6 +36,11 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("path", type=Path, nargs="?", default=Path("."))
     s.add_argument("--format", choices=["text", "json", "sarif"], default="text")
     s.add_argument("--rule", action="append", help="only run this rule id (repeatable)")
+    s.add_argument(
+        "--min-severity",
+        choices=SEVERITIES,
+        help="only report findings at or above this severity",
+    )
     s.add_argument("-o", "--output", type=Path, help="write results to this file, not stdout")
     cfg = s.add_mutually_exclusive_group()
     cfg.add_argument(
@@ -101,6 +106,9 @@ def main(argv: list[str] | None = None) -> int:
                 return 2
     only = [r.upper() for r in args.rule] if args.rule else None
     findings = scan(args.path, only, config)
+    if args.min_severity:
+        min_idx = SEVERITIES.index(args.min_severity)
+        findings = [f for f in findings if SEVERITIES.index(f.severity) >= min_idx]
     if args.format == "json":
         report = json.dumps([asdict(f) for f in findings], indent=2)
     elif args.format == "sarif":

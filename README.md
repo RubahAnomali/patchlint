@@ -40,6 +40,7 @@ Exit code is `1` when findings exist, so it works in CI.
 | `-o FILE` | Write the report to a file instead of the terminal |
 | `--exit-zero` | Exit `0` even with findings (useful before uploading a report) |
 | `--rule ID` | Only run this rule (repeatable); overrides `disable` in the config |
+| `--min-severity LEVEL` | Only report findings at or above `low`, `medium`, or `high` |
 | `--config FILE` / `--no-config` | Use a specific config file, or ignore config files |
 
 ## Configuration
