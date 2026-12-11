@@ -7,9 +7,11 @@ from collections.abc import Iterable
 from patchlint.core.model import Context, Finding
 from patchlint.core.registry import rule
 
-# Split a RUN body into simple commands at shell separators. Quoting is handled
-# per command by shlex, so a separator inside quotes only costs precision.
-SEPARATORS = re.compile(r"\s*(?:&&|\|\||[;|&\n])\s*")
+# Match whole shell words before treating punctuation as a command separator.
+SHELL_TOKEN = re.compile(
+    r"(?P<comment>#[^\n]*)|(?P<separator>[;|&\n]+)|"
+    r"""(?P<word>(?:'[^']*'|"(?:\\.|[^"\\])*"|\\.|[^\s'";|&\\])+)|(?P<invalid>\S)"""
+)
 
 # curl short options that take a value: in a cluster such as `-fsSLo file`,
 # everything after one of these letters is that option's value, not a flag.
@@ -19,28 +21,23 @@ PIP_PROGRAMS = re.compile(r"pip(?:3(?:\.\d+)?)?")
 PYTHON_PROGRAMS = re.compile(r"python(?:3(?:\.\d+)?)?")
 
 
-def _strip_comment(line: str) -> str:
-    """Drop a trailing ` # ...` comment; `#` only starts one at the start or after whitespace."""
-    for index, char in enumerate(line):
-        if char == "#" and (index == 0 or line[index - 1].isspace()):
-            return line[:index]
-    return line
-
-
 def _commands(body: str) -> Iterable[list[str]]:
-    """Each simple command in a RUN body as a list of words."""
-    text = "\n".join(_strip_comment(line) for line in body.replace("\\\n", " ").splitlines())
-    for part in SEPARATORS.split(text):
-        try:
-            words = shlex.split(part)
-        except ValueError:
-            words = part.split()
+    """Yield words in each simple shell command."""
+    words: list[str] = []
+    for token in SHELL_TOKEN.finditer(body + "\n"):
+        if token.lastgroup == "word":
+            words.extend(shlex.split(token[0]))
+            continue
+        if token.lastgroup == "invalid":
+            return
         while words and (
-            "=" in words[0] and not words[0].startswith("-") or words[0] in {"sudo", "env", "exec"}
+            ("=" in words[0] and not words[0].startswith("-"))
+            or words[0] in {"sudo", "env", "exec"}
         ):
-            words = words[1:]  # skip `VAR=value`, `sudo`, `env` in front of the program
+            words = words[1:]
         if words:
             yield words
+        words = []
 
 
 def _curl_insecure(args: list[str]) -> bool:

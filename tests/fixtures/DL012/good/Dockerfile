@@ -6,4 +6,6 @@ RUN wget -q https://example.com/tool.tar.gz
 RUN pip install --index-url https://pypi.example.com/simple requests
 RUN echo "never use curl -k or --no-check-certificate" # a note, not a command
 RUN ls -k /tmp
+RUN printf '%s\\n' 'note; curl -k https://example.com; note'
+RUN printf '%s\\n' 'note # text' && curl -fsSL https://example.com
 CMD ["bash"]
