@@ -4,7 +4,7 @@ A small, beginner-friendly security linter for config files. Every finding tells
 
 [![PyPI](https://img.shields.io/pypi/v/patchlint)](https://pypi.org/project/patchlint/) [![CI](https://github.com/RubahAnomali/patchlint/actions/workflows/ci.yml/badge.svg)](https://github.com/RubahAnomali/patchlint/actions/workflows/ci.yml)
 
-> Status: early (v0.6.0), 19 built-in rules. Supports **Dockerfiles**, **GitHub Actions workflows**, **composite actions** and **docker-compose files**. See the [roadmap](ROADMAP.md).
+> Status: early (v0.7.0), 22 built-in rules. Supports **Dockerfiles**, **GitHub Actions workflows**, **composite actions** and **docker-compose files**. See the [roadmap](ROADMAP.md).
 
 | Files | Found by a directory scan | Rule prefix |
 |---|---|---|
@@ -169,14 +169,12 @@ Add patchlint to your `.pre-commit-config.yaml`:
 ```yaml
 repos:
   - repo: https://github.com/RubahAnomali/patchlint
-    rev: COMMIT_CONTAINING_THE_HOOK
+    rev: v0.7.0
     hooks:
       - id: patchlint
 ```
 
-Replace `COMMIT_CONTAINING_THE_HOOK` with a commit SHA that contains
-`.pre-commit-hooks.yaml`. You can also use a release tag once a release includes
-the hook. Test it from a local patchlint checkout with:
+The hook is available starting in v0.7.0. Test it from a local patchlint checkout with:
 
 ```bash
 pre-commit try-repo . patchlint --all-files

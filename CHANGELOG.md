@@ -4,6 +4,17 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-12
+
+### Added
+- Pre-commit hook that scans the repository once when supported config files are staged (#68).
+- [First-rule tutorial](docs/first-rule-tutorial.md) with a Dockerfile rule and test fixtures (#67).
+- GitHub Actions rules `GA005` for Docker action images without a SHA-256 digest (#70) and `GA007` for workflow or job permissions set to `write-all` (#69).
+- Dockerfile rule `DL015` for relative `WORKDIR` paths (#72).
+- `patchlint scan --min-severity LEVEL` filters findings and sets the exit status from the filtered results (#71).
+
+Thanks to @kartikbhai23 for all six contributions.
+
 ## [0.6.0] - 2026-12-12
 
 ### Added
@@ -66,7 +77,8 @@ First public release.
 - Configuration in `.patchlint.toml` or `[tool.patchlint]`: `disable`, `exclude` and per-rule `[severity]`, with strict validation.
 - `patchlint new-rule` scaffold for contributors; fixture-driven tests need no test code per rule.
 
-[Unreleased]: https://github.com/RubahAnomali/patchlint/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/RubahAnomali/patchlint/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/RubahAnomali/patchlint/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/RubahAnomali/patchlint/compare/v0.5.0...v0.6.0
 [0.2.0]: https://github.com/RubahAnomali/patchlint/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/RubahAnomali/patchlint/releases/tag/v0.1.0
