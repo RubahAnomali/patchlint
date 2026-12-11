@@ -8,6 +8,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 - Dockerfile rule `DL012` TLS verification disabled in downloads: `curl -k`/`--insecure`, `wget --no-check-certificate` and `pip --trusted-host` (CWE-295)
 - Composite actions (`action.yml` / `action.yaml`) are now scanned. GA001 and GA002 check their `runs.steps`, and inside an action GA002 also treats `${{ inputs.* }}` as untrusted.
 - `@rule(extra_filetypes=...)` lets a rule run on more than one file type.
+- GitHub Actions rule GA006 flags checkout steps that persist Git credentials.
 
 ### Changed
 - Text output ends with a count per severity, e.g. `5 findings: 2 high, 3 medium, 0 low`.
