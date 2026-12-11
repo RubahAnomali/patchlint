@@ -53,3 +53,8 @@ def test_bad_action_fixture_triggers_rule(rule_id: str) -> None:
 def test_good_action_fixture_is_clean(rule_id: str) -> None:
     assert scan(fixture_file(rule_id, "good-action"), only=[rule_id]) == []
     assert scan(fixture_file(rule_id, "good-action")) == []
+
+
+def test_dl012_reports_each_insecure_download() -> None:
+    findings = scan(fixture_file("DL012", "bad"), only=["DL012"])
+    assert [finding.line for finding in findings] == [2, 3, 4, 5, 6, 7]
