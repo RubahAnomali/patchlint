@@ -162,6 +162,29 @@ jobs:
 
 Code scanning is free for public repositories. The actions are pinned to commit SHAs, which is what rule GA001 asks for.
 
+## Use with pre-commit
+
+Add patchlint to your `.pre-commit-config.yaml`:
+
+```yaml
+repos:
+  - repo: https://github.com/RubahAnomali/patchlint
+    rev: COMMIT_CONTAINING_THE_HOOK
+    hooks:
+      - id: patchlint
+```
+
+Replace `COMMIT_CONTAINING_THE_HOOK` with a commit SHA that contains
+`.pre-commit-hooks.yaml`. You can also use a release tag once a release includes
+the hook. Test it from a local patchlint checkout with:
+
+```bash
+pre-commit try-repo . patchlint --all-files
+```
+
+When a matching file is staged, the hook scans the repository from its root
+and respects `.patchlint.toml`. Findings stop the commit.
+
 ## Rule plugins
 
 Company- or project-specific rules can live in their own package and are loaded automatically through the `patchlint.rules` entry point. See [docs/plugins.md](docs/plugins.md).

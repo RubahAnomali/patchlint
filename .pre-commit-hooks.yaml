@@ -1,0 +1,7 @@
+- id: patchlint
+  name: patchlint
+  description: Scan Dockerfiles, Compose files, and GitHub Actions configurations
+  entry: patchlint scan .
+  language: python
+  pass_filenames: false
+  files: '(^|/)(Dockerfile(\.[^/]*)?|[^/]+\.dockerfile|\.github/workflows/[^/]+\.ya?ml|action\.ya?ml|(docker-)?compose(\.[\w-]+)?\.ya?ml)$'
