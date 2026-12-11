@@ -11,17 +11,16 @@ CHECKOUT = "actions/checkout"
 
 @rule(
     id="GA006",
-    title="Checkout persists the GitHub token",
+    title="Checkout persists Git credentials",
     severity="medium",
     cwe=522,
 )
 def check(ctx: Context) -> Iterable[Finding]:
     """A step uses ``actions/checkout`` without ``persist-credentials: false``.
 
-    Why it matters: by default ``actions/checkout`` writes the ``GITHUB_TOKEN``
-    into ``.git/config``. Every later step in the job can read it, and so can
-    anything that uploads the workspace, such as an artifact. A leaked token
-    lets an attacker act on your repository with the job's permissions.
+    Why it matters: checkout keeps Git credentials available to later steps by
+    default. Those steps can perform authenticated Git operations with the
+    permissions granted to the checkout token or SSH key.
 
     Fix: turn credential persistence off unless a later step really needs to
     run authenticated ``git`` commands.
@@ -43,6 +42,6 @@ def check(ctx: Context) -> Iterable[Finding]:
                 continue
         yield ctx.finding(
             step.key_lines.get("uses", step.line),
-            "`actions/checkout` leaves the GitHub token in `.git/config` for later steps.",
+            "`actions/checkout` persists Git credentials for later steps.",
             "Add `with: persist-credentials: false` to this checkout step.",
         )
