@@ -11,10 +11,10 @@ We'll build an example Dockerfile rule (`DL099: avoid sudo`) from scratch. The s
 Fork the repository on GitHub, clone your fork, and install the dev dependencies:
 
 ```bash
-git clone https://github.com/<your-username>/patchlint.git
+git clone https://github.com/YOUR_USERNAME/patchlint.git
 cd patchlint
 python -m venv .venv
-source .venv/bin/activate   # Windows: .venv\Scripts\activate
+source .venv/bin/activate   # PowerShell: .\.venv\Scripts\Activate.ps1
 pip install -e ".[dev]"
 ```
 
@@ -49,7 +49,7 @@ Open `src/patchlint/rules/dockerfile/DL099_avoid_sudo.py`.
 
 ### Dockerfile rules (`ctx.instructions`)
 
-For Dockerfile rules, `ctx.instructions` is a list of parsed instructions. Each instruction has:
+For Dockerfile rules, `ctx.instructions` is a tuple of parsed instructions. Each instruction has:
 
 - `.cmd` — uppercase instruction name (e.g. `"RUN"`, `"USER"`, `"WORKDIR"`)
 - `.args` — the raw argument string after the command
@@ -67,12 +67,11 @@ from patchlint.core.registry import rule
 @rule(
     id="DL099",
     title="Avoid using sudo in RUN instructions",
-    filetype="dockerfile",
     severity="low",
-    cwe="CWE-250",
+    cwe=250,
 )
 def check(ctx: Context) -> Iterator[Finding]:
-    """Flag RUN instructions that invoke sudo.
+    """Flag RUN instructions that start with sudo.
 
     Why it matters:
         Dockerfiles already run as root by default, so `sudo` is unnecessary
@@ -83,7 +82,7 @@ def check(ctx: Context) -> Iterator[Finding]:
         only after installing system packages.
     """
     for instr in ctx.instructions:
-        if instr.cmd == "RUN" and "sudo " in instr.args:
+        if instr.cmd == "RUN" and instr.args.split(maxsplit=1)[:1] == ["sudo"]:
             yield ctx.finding(
                 instr.line,
                 "RUN instruction uses `sudo`.",
@@ -93,15 +92,24 @@ def check(ctx: Context) -> Iterator[Finding]:
 
 ### GitHub Actions rules (`iter_steps()` / `iter_jobs()`)
 
-If you are writing a `GA` rule instead, `ctx.workflow` gives you the parsed workflow mapping. Use `iter_jobs()` and `iter_steps()` from `patchlint.parsers.workflow` (or `patchlint.parsers.github_actions`), and `.key_lines[...]` for exact line numbers:
+If you are writing a `GA` rule instead, use `iter_steps(ctx.workflow)` from
+`patchlint.parsers.github_actions`. It yields `(job_id, step)` pairs from the
+whole workflow. Use `iter_jobs()` from the same module when you need job-level
+settings, and `step.key_lines` to locate a field.
 
 ```python
-for job_id, job in iter_jobs(ctx.workflow):
-    for step in iter_steps(job):
-        uses = step.get("uses")
-        if isinstance(uses, str) and uses.startswith("docker://") and "@sha256:" not in uses:
-            line = step.key_lines.get("uses", step.line)
-            yield ctx.finding(line, "...", "...")
+from patchlint.parsers.github_actions import iter_steps
+
+# Inside the rule's check(ctx) function:
+if ctx.workflow is None:
+    return
+for _job_id, step in iter_steps(ctx.workflow):
+    if step.get("continue-on-error") is True:
+        yield ctx.finding(
+            step.key_lines["continue-on-error"],
+            "This step ignores failures.",
+            "Remove continue-on-error if the step must succeed.",
+        )
 ```
 
 See `src/patchlint/rules/github_actions/GA001_unpinned_action.py` for a complete example.
