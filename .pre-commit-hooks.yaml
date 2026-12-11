@@ -1,6 +1,7 @@
 - id: patchlint
   name: patchlint
-  description: Security linter for Dockerfiles and GitHub Actions workflows
-  entry: patchlint scan
+  description: Scan Dockerfiles, Compose files, and GitHub Actions configurations
+  entry: patchlint scan .
   language: python
-  files: (^|/)((Dockerfile(\..*)?|[^/]*\.dockerfile)|\.github/workflows/.*\.ya?ml)$
+  pass_filenames: false
+  files: '(^|/)(Dockerfile(\.[^/]*)?|[^/]+\.dockerfile|\.github/workflows/[^/]+\.ya?ml|action\.ya?ml|(docker-)?compose(\.[\w-]+)?\.ya?ml)$'

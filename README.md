@@ -169,10 +169,21 @@ Add patchlint to your `.pre-commit-config.yaml`:
 ```yaml
 repos:
   - repo: https://github.com/RubahAnomali/patchlint
-    rev: v0.5.0
+    rev: COMMIT_CONTAINING_THE_HOOK
     hooks:
       - id: patchlint
 ```
+
+Replace `COMMIT_CONTAINING_THE_HOOK` with a commit SHA that contains
+`.pre-commit-hooks.yaml`. You can also use a release tag once a release includes
+the hook. Test it from a local patchlint checkout with:
+
+```bash
+pre-commit try-repo . patchlint --all-files
+```
+
+When a matching file is staged, the hook scans the repository from its root
+and respects `.patchlint.toml`. Findings stop the commit.
 
 ## Rule plugins
 
