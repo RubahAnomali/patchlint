@@ -14,3 +14,9 @@ services:
     image: myapp@sha256:abcd1234
   no-image:
     build: ./no-image
+  variable:
+    image: nginx:${IMAGE_TAG}
+  non-string:
+    image: 123
+  private-registry:
+    image: registry.example.com:5000/nginx:1.27

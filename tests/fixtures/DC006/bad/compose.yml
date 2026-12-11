@@ -11,9 +11,3 @@ services:
   api:
     build: .
     image: myapp:latest
-  good:
-    image: postgres:14.2
-  another:
-    image: myapp@sha256:abcd1234
-  no-image:
-    build: ./no-image

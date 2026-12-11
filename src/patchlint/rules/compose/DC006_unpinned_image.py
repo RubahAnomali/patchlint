@@ -18,24 +18,18 @@ def check(ctx: Context) -> Iterable[Finding]:
 
         image: python:3.12-slim
     """
-    for service in iter_services(ctx.content):
-        # Skip services that use build: without image:
-        if "build" in service.data and "image" not in service.data:
+    if ctx.compose is None:
+        return
+    for _, service in iter_services(ctx.compose):
+        image = service.get("image")
+        if not isinstance(image, str) or not image or "$" in image or "@sha256:" in image:
             continue
-            
-        image_line = service.key_lines.get("image")
-        if not image_line:
-            continue
-            
-        image = service.data["image"]
-        if "@sha256:" in image:
-            continue
-            
+
         name = image.rsplit("/", 1)[-1]
-        tag = name.split(":", 1)[1] if ":" in name else ""
+        _, _, tag = name.partition(":")
         if tag in ("", "latest"):
             yield ctx.finding(
-                image_line,
+                service.key_lines["image"],
                 f"Image `{image}` is not pinned to a version.",
-                "Pin a specific tag or digest, e.g. `python:3.12-slim`."
+                "Pin a specific tag or digest, e.g. `python:3.12-slim`.",
             )
