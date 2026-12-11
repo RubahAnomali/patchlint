@@ -66,3 +66,11 @@ def test_cli_text_summary_by_severity(tmp_path: Path, capsys) -> None:  # type: 
     assert n == 1
     main(["scan", str(bad), "--rule", "DL001"])
     assert capsys.readouterr().out.rstrip("\n").splitlines()[-1] == f"1 finding: {counts}"
+
+
+def test_min_severity_filters_findings_and_exit_code(tmp_path: Path) -> None:
+    dockerfile = tmp_path / "Dockerfile"
+    dockerfile.write_text("FROM python:latest\n", encoding="utf-8")
+    # DL001 (missing USER) is high; DL002 (unpinned FROM) is medium.
+    assert main(["scan", str(dockerfile), "--rule", "DL002", "--min-severity", "high"]) == 0
+    assert main(["scan", str(dockerfile), "--rule", "DL002", "--min-severity", "medium"]) == 1
