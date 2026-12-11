@@ -43,7 +43,37 @@ Exit code is `1` when findings exist, so it works in CI.
 | `--min-severity LEVEL` | Only report findings at or above `low`, `medium`, or `high` |
 | `--config FILE` / `--no-config` | Use a specific config file, or ignore config files |
 
-## New in v0.6.0
+## New in v0.7.0
+
+| Rule | Severity | What to change |
+|---|---|---|
+| `DL015` | Low | Use an absolute Dockerfile working directory such as `WORKDIR /app` instead of `WORKDIR app`. |
+| `GA005` | Medium | Pin a workflow step's `docker://` image to its SHA-256 digest. A tag alone can change. |
+| `GA007` | High | Replace workflow or job-level `permissions: write-all` with the individual permissions the job needs. |
+
+Use `--min-severity` to set the lowest severity included in the report. For example, save this as `.github/workflows/example.yml`:
+
+```yaml
+name: example
+on: push
+permissions: write-all
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: docker://alpine:3.19
+```
+
+The first command reports both GA005 and GA007. The second reports only GA007.
+
+```bash
+patchlint scan .github/workflows/example.yml --min-severity medium
+patchlint scan .github/workflows/example.yml --min-severity high
+```
+
+Both commands exit with status 1 because findings meet the threshold. Change the permissions to `contents: read` and the high-severity scan exits with status 0, even though GA005 still appears in the medium-severity report.
+
+## Dockerfile, workflow, and Compose checks
 
 | Rule | Reports | How to fix it |
 |---|---|---|
@@ -119,7 +149,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: RubahAnomali/patchlint@47c475ccc1962f12c71f91c5f37d8e058dd13d42 # v0.6.0
+      - uses: RubahAnomali/patchlint@c97cfa1e7cafc966e8037bba81cb24a4a9a00fa6 # v0.7.0
 ```
 
 | Input | Default | What it does |
@@ -195,8 +225,8 @@ Each rule is one small file. Pick an issue labelled
 ```bash
 pip install -e ".[dev]"
 patchlint new-rule DL003 add_instead_of_copy      # Dockerfile rule + fixtures
-patchlint new-rule GA005 unpinned_docker_action   # GitHub Actions rule + fixtures
-patchlint new-rule DC005 dangerous_capabilities   # docker-compose rule + fixtures
+patchlint new-rule GA099 example_workflow_rule    # example workflow rule + fixtures
+patchlint new-rule DC099 example_compose_rule     # example Compose rule + fixtures
 # edit the rule, edit the two fixtures, then:
 pytest
 ```
