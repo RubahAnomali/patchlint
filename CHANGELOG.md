@@ -4,11 +4,14 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-12
+
 ### Added
-- Dockerfile rule `DL012` TLS verification disabled in downloads: `curl -k`/`--insecure`, `wget --no-check-certificate` and `pip --trusted-host` (CWE-295)
+- Dockerfile rule `DL012` TLS verification disabled in downloads: `curl -k`/`--insecure`, `wget --no-check-certificate` and `pip --trusted-host` (CWE-295, thanks @Slayerp1).
 - Composite actions (`action.yml` / `action.yaml`) are now scanned. GA001 and GA002 check their `runs.steps`, and inside an action GA002 also treats `${{ inputs.* }}` as untrusted.
 - `@rule(extra_filetypes=...)` lets a rule run on more than one file type.
-- GitHub Actions rule GA006 flags checkout steps that persist Git credentials.
+- GitHub Actions rule GA006 flags checkout steps that persist Git credentials (thanks @shubhambhar007).
+- Docker Compose rule DC006 flags images tagged latest or missing a tag (thanks @onlykushalll).
 
 ### Changed
 - Text output ends with a count per severity, e.g. `5 findings: 2 high, 3 medium, 0 low`.
@@ -63,6 +66,7 @@ First public release.
 - Configuration in `.patchlint.toml` or `[tool.patchlint]`: `disable`, `exclude` and per-rule `[severity]`, with strict validation.
 - `patchlint new-rule` scaffold for contributors; fixture-driven tests need no test code per rule.
 
-[Unreleased]: https://github.com/RubahAnomali/patchlint/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/RubahAnomali/patchlint/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/RubahAnomali/patchlint/compare/v0.5.0...v0.6.0
 [0.2.0]: https://github.com/RubahAnomali/patchlint/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/RubahAnomali/patchlint/releases/tag/v0.1.0
