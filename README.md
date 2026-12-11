@@ -4,14 +4,14 @@ A small, beginner-friendly security linter for config files. Every finding tells
 
 [![PyPI](https://img.shields.io/pypi/v/patchlint)](https://pypi.org/project/patchlint/) [![CI](https://github.com/RubahAnomali/patchlint/actions/workflows/ci.yml/badge.svg)](https://github.com/RubahAnomali/patchlint/actions/workflows/ci.yml)
 
-> Status: early (v0.5.0), 16 rules. Supports **Dockerfiles**, **GitHub Actions workflows**, **composite actions** and **docker-compose files**. See the [roadmap](ROADMAP.md).
+> Status: early (v0.6.0), 19 built-in rules. Supports **Dockerfiles**, **GitHub Actions workflows**, **composite actions** and **docker-compose files**. See the [roadmap](ROADMAP.md).
 
 | Files | Found by a directory scan | Rule prefix |
 |---|---|---|
 | Dockerfiles | `Dockerfile`, `Dockerfile.*`, `*.dockerfile` | `DL` |
 | GitHub Actions workflows | `.github/workflows/*.yml` / `*.yaml` | `GA` |
 | GitHub composite actions | `action.yml` / `action.yaml` (any folder); only the step rules GA001 and GA002 run here | `GA` |
-| docker-compose files | `compose.yml`, `docker-compose.yml`, `docker-compose.*.yml` (any folder) | `DC` |
+| docker-compose files | `compose.yml`, `docker-compose.yml`, `docker-compose.*.yml` and equivalent `.yaml` and `compose.*` variants (any folder) | `DC` |
 
 ## Install and try
 
@@ -41,6 +41,46 @@ Exit code is `1` when findings exist, so it works in CI.
 | `--exit-zero` | Exit `0` even with findings (useful before uploading a report) |
 | `--rule ID` | Only run this rule (repeatable); overrides `disable` in the config |
 | `--config FILE` / `--no-config` | Use a specific config file, or ignore config files |
+
+## New in v0.6.0
+
+| Rule | Reports | How to fix it |
+|---|---|---|
+| `DL012` | Dockerfile download commands that disable TLS verification, such as `curl --insecure`, `wget --no-check-certificate`, and `pip --trusted-host`. | Keep verification enabled and configure a trusted CA when needed. |
+| `GA006` | Workflow steps that use `actions/checkout` with Git credential persistence enabled. | Set `persist-credentials: false` under the checkout step's `with:` block when later steps do not need authenticated Git. |
+| `DC006` | Compose service images with no tag or the `latest` tag. | Pin a specific version tag or image digest. |
+
+Composite actions are now scanned too. GA001 checks action references, and GA002 checks for untrusted expressions, including action inputs, interpolated into shell scripts.
+
+Run a specific check against each kind of file:
+
+```bash
+patchlint scan Dockerfile --rule DL012
+patchlint scan .github/workflows/ci.yml --rule GA006
+patchlint scan compose.yml --rule DC006
+patchlint scan action.yml --rule GA001 --rule GA002
+```
+
+For example, save this as `compose.yml` and run the DC006 command above:
+
+```yaml
+services:
+  web:
+    image: nginx:latest
+```
+
+```text
+compose.yml:3: [DC006/medium] Image `nginx:latest` is not pinned to a version.
+    fix: Pin a specific tag or digest, e.g. `python:3.12-slim`.
+
+1 finding: 0 high, 1 medium, 0 low
+```
+
+The text report ends with counts by severity. Use JSON for scripts:
+
+```bash
+patchlint scan compose.yml --rule DC006 --format json -o findings.json --exit-zero
+```
 
 ## Configuration
 
@@ -78,7 +118,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: RubahAnomali/patchlint@59f369c7eb2d75aa4564ba345007ccaec0ae0811 # first commit with the action (v0.5.0 and later)
+      - uses: RubahAnomali/patchlint@47c475ccc1962f12c71f91c5f37d8e058dd13d42 # v0.6.0
 ```
 
 | Input | Default | What it does |
