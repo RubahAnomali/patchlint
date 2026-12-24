@@ -58,3 +58,26 @@ def test_good_action_fixture_is_clean(rule_id: str) -> None:
 def test_dl012_reports_each_insecure_download() -> None:
     findings = scan(fixture_file("DL012", "bad"), only=["DL012"])
     assert [finding.line for finding in findings] == [2, 3, 4, 5, 6, 7]
+
+
+@pytest.mark.parametrize(
+    ("expose", "flagged"),
+    [
+        ("22", True),
+        ("22/tcp", True),
+        ("22/TCP", True),
+        ("80 22", True),
+        ("80 22/tcp 443", True),
+        ("20-30", True),
+        ("22/udp", False),
+        ("2222", False),
+        ("8022 8080/tcp", False),
+        ("23-30", False),
+        ("${SSH_PORT}", False),
+    ],
+)
+def test_dl009_expose_ports(tmp_path: Path, expose: str, flagged: bool) -> None:
+    dockerfile = tmp_path / "Dockerfile"
+    dockerfile.write_text(f"FROM python:3.12-slim\nEXPOSE {expose}\nUSER nobody\n")
+    findings = scan(dockerfile, only=["DL009"])
+    assert [f.line for f in findings] == ([2] if flagged else [])
