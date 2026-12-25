@@ -58,3 +58,8 @@ def test_good_action_fixture_is_clean(rule_id: str) -> None:
 def test_dl012_reports_each_insecure_download() -> None:
     findings = scan(fixture_file("DL012", "bad"), only=["DL012"])
     assert [finding.line for finding in findings] == [2, 3, 4, 5, 6, 7]
+
+
+def test_dl014_checks_each_run_independently() -> None:
+    findings = scan(fixture_file("DL014", "bad"), only=["DL014"])
+    assert [finding.line for finding in findings] == [2, 3, 5, 6]
